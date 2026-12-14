@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A1 Movers English Flashcards</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #2c3e50;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .header h1 {
+            font-size: 26px;
+            color: #e67e22;
+            margin-bottom: 5px;
+        }
+        .header p {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        .card-container {
+            width: 100%;
+            max-width: 340px;
+            height: 360px;
+            perspective: 1000px;
+            cursor: pointer;
+            margin-bottom: 25px;
+        }
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .card.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            text-align: center;
+        }
+        .card-front {
+            background-color: #ffffff;
+            border: 4px solid #f1c40f;
+        }
+        .card-back {
+            background-color: #fef9e7;
+            border: 4px solid #e67e22;
+            transform: rotateY(180deg);
+        }
+        .emoji {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+        .word-en {
+            font-size: 32px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .tap-hint {
+            font-size: 12px;
+            color: #95a5a6;
+            margin-top: 15px;
+        }
+        .word-my {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d35400;
+            margin-bottom: 15px;
+        }
+        .example-sentence {
+            font-size: 15px;
+            color: #34495e;
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 10px;
+            border: 1px solid #f5cba7;
+            line-height: 1.5;
+        }
+        .controls {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+            max-width: 340px;
+        }
+        button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        .btn-sound {
+            background-color: #3498db;
+            color: white;
+        }
+        .btn-sound:hover { background-color: #2980b9; }
+        .btn-prev {
+            background-color: #bdc3c7;
+            color: #2c3e50;
+        }
+        .btn-next {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-next:hover { background-color: #27ae60; }
+        .progress {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🦁 A1 Movers Flashcards</h1>
+        <p>ကတ်ပြားလေးကို နှိပ်ပြီး အဓိပ္ပာယ်ကြည့်ပါ</p>
+    </div>
+
+    <div class="card-container" onclick="flipCard()">
+        <div class="card" id="flashcard">
+            <div class="card-face card-front">
+                <div class="emoji" id="emoji">🐶</div>
+                <div class="word-en" id="word-en">Clever</div>
+                <div class="tap-hint">👆 Tap card to flip</div>
+            </div>
+            <div class="card-face card-back">
+                <div class="word-my" id="word-my">လိမ္မာသော၊ ဉာဏ်ကောင်းသော</div>
+                <div class="example-sentence" id="example">"Leo is a very clever cat."</div>
+                <div class="tap-hint">👆 Tap to flip back</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button class="btn-prev" onclick="prevCard()">⬅ Prev</button>
+        <button class="btn-sound" onclick="speakWord()">🔊 Listen</button>
+        <button class="btn-next" onclick="nextCard()">Next ➡</button>
+    </div>
+
+    <div class="progress" id="progress">Card 1 of 6</div>
+
+    <script>
+        const cards = [
+            { emoji: "🧠", en: "Clever", my: "လိမ္မာသော၊ ဉာဏ်ကောင်းသော", example: "\"Leo is a clever cat who helped his friend.\"" },
+            { emoji: "🏖️", en: "Beach", my: "ကမ်းခြေ", example: "\"Max and Leo went to the sunny beach.\"" },
+            { emoji: "☂️", en: "Umbrella", my: "ထီး", example: "\"He sat under a big yellow umbrella.\"" },
+            { emoji: "🪨", en: "Rock", my: "ကျောက်တုံး", example: "\"The red ball was behind a big grey rock.\"" },
+            { emoji: "☮️", en: "Peaceful", my: "အေးချမ်းသော", example: "\"Sitting by the sea was very peaceful.\"" },
+            { emoji: "🏊", en: "Swim", my: "ရေကူးသည်", example: "\"Max ran into the blue water to swim.\"" }
+        ];
+
+        let currentIndex = 0;
+        const cardElement = document.getElementById('flashcard');
+
+        function updateCard() {
+            cardElement.classList.remove('flipped');
+            setTimeout(() => {
+                const current = cards[currentIndex];
+                document.getElementById('emoji').innerText = current.emoji;
+                document.getElementById('word-en').innerText = current.en;
+                document.getElementById('word-my').innerText = current.my;
+                document.getElementById('example').innerText = current.example;
+                document.getElementById('progress').innerText = `Card ${currentIndex + 1} of ${cards.length}`;
+            }, 150);
+        }
+
+        function flipCard() {
+            cardElement.classList.toggle('flipped');
+        }
+
+        function nextCard() {
+            currentIndex = (currentIndex + 1) % cards.length;
+            updateCard();
+        }
+
+        function prevCard() {
+            currentIndex = (currentIndex - 1 + cards.length) % cards.length;
+            updateCard();
+        }
+
+        function speakWord() {
+            const current = cards[currentIndex];
+            const utterance = new SpeechSynthesisUtterance(current.en);
+            utterance.lang = 'en-US';
+            utterance.rate = 0.85; // Slightly slower for kids
+            window.speechSynthesis.speak(utterance);
+        }
+    </script>
+
+</body>
+</html>
